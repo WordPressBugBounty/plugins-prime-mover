@@ -516,14 +516,15 @@ class PrimeMoverDownloadUtilities
      * @return string|mixed
      */
     protected function maybeAdjustOriginalPath($original_path = '', $blog_id = 0)
-    {                
-        if (empty($_SERVER['SCRIPT_FILENAME'])) {
+    {
+        $script_filename_val = isset($_SERVER['SCRIPT_FILENAME']) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ) ) : '';
+        if (empty($script_filename_val)) {
             do_action('prime_mover_log_processed_events', 'Empty script filenae, skipping adjustment', $blog_id, 'common', __FUNCTION__, $this);
             return $original_path;
         }
         
-        $script_filename = $this->cleanScriptFilePath(wp_normalize_path($_SERVER['SCRIPT_FILENAME']));
-        $root_filename = trailingslashit($script_filename);     
+        $script_filename = $this->cleanScriptFilePath(wp_normalize_path($script_filename_val));
+        $root_filename = trailingslashit($script_filename);
         
         $abspath = wp_normalize_path(ABSPATH);
         $wp_abspath = trailingslashit($abspath);
@@ -531,7 +532,7 @@ class PrimeMoverDownloadUtilities
         if ($wp_abspath === $root_filename) {
             do_action('prime_mover_log_processed_events', 'Same script root filename, no further calculations needed..', $blog_id, 'common', __FUNCTION__, $this);
             return $original_path;
-        }       
+        }
         
         do_action('prime_mover_log_processed_events', 'Original path: ' . $original_path, $blog_id, 'common', __FUNCTION__, $this);
         $new_original_path = $this->getAdjustedPath($root_filename, $wp_abspath, $original_path, $blog_id);
@@ -539,7 +540,7 @@ class PrimeMoverDownloadUtilities
         
         if ($new_original_path === $original_path) {
             do_action('prime_mover_log_processed_events', 'Same script root filename, skipping adjustment.', $blog_id, 'common', __FUNCTION__, $this);
-            return $original_path;            
+            return $original_path;
         }
         
         if (!is_file($new_original_path) || !is_readable($new_original_path) || !$this->getSystemFunctions()->hasTarExtension($new_original_path)) {
@@ -548,7 +549,7 @@ class PrimeMoverDownloadUtilities
         }
         
         do_action('prime_mover_log_processed_events', 'Stream download request - original WPRIME path adjusted for symlinks.', $blog_id, 'common', __FUNCTION__, $this);
-        return $new_original_path;       
+        return $new_original_path;
     }
     
     /**
@@ -891,7 +892,7 @@ class PrimeMoverDownloadUtilities
         if ($header_location_method) { 
             
             do_action('prime_mover_log_processed_events', 'Rendering download by header location method.', $blog_id, 'export', 'renderDownloadHelper', $this);
-            wp_redirect($linkurl, 302, PRIME_MOVER_PLUGIN_CODENAME);            
+            wp_safe_redirect($linkurl, 302, PRIME_MOVER_PLUGIN_CODENAME);
         } elseif ($readfile_method) {    
             
             do_action('prime_mover_log_processed_events', 'Rendering download by readfile method.', $blog_id, 'export', 'renderDownloadHelper', $this);

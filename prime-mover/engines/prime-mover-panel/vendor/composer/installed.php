@@ -3,7 +3,7 @@
         'name' => 'codex-m/prime-mover-panel',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'd14f84aff70a8f93b663f06f5683d9316c9adb91',
+        'reference' => '26252d9824ea2ada74e3e7c185aed9a0a84d63d7',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'codex-m/prime-mover-panel' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'd14f84aff70a8f93b663f06f5683d9316c9adb91',
+            'reference' => '26252d9824ea2ada74e3e7c185aed9a0a84d63d7',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

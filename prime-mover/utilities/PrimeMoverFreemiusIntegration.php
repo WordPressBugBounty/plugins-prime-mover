@@ -591,8 +591,13 @@ class PrimeMoverFreemiusIntegration
      */
     protected function redirecToSiteContact()
     {
-        wp_redirect( CODEXONICS_CONTACT );
-        exit;
+        add_filter('allowed_redirect_hosts', function( $hosts ) {
+            $hosts[] = 'codexonics.com';
+            return $hosts;
+        });
+            
+            wp_safe_redirect( CODEXONICS_CONTACT );
+            exit;
     }
     
     /**

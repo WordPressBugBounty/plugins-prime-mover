@@ -387,21 +387,24 @@ class PrimeMoverControlPanel
         }
         
         $min = '.min';
-        if ( defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ) {
+        if (defined('SCRIPT_DEBUG') && SCRIPT_DEBUG) {
             $min = '';
         }
+        
         $js = "prime-mover-panel$min.js";
+        $text_security = "text-security$min.css";
+        $prime_mover_panel_css = "prime-mover-panel$min.css";
         
         wp_enqueue_style(
             'prime_mover_css_textsecurity',
-            esc_url_raw(plugins_url('res/css/text-security/text-security.css', dirname(__FILE__))),
+            esc_url_raw(plugins_url("res/css/text-security/$text_security", dirname(__FILE__))),
             ['wp-jquery-ui-dialog'],
             PRIME_MOVER_PANEL_VERSION
             );
         
         wp_enqueue_style(
             'prime_mover_css_control_panel',
-            esc_url_raw(plugins_url('res/css/prime-mover-panel.css', dirname(__FILE__))),
+            esc_url_raw(plugins_url("res/css/$prime_mover_panel_css", dirname(__FILE__))),
             ['wp-jquery-ui-dialog', 'prime_mover_css_textsecurity'],
             PRIME_MOVER_PANEL_VERSION
             );
@@ -441,8 +444,7 @@ class PrimeMoverControlPanel
             );
         
         do_action( 'prime_mover_panel_after_enqueue_assets');
-    }
-    
+    }    
     
     /**
      * Added menu page for advanced settings
@@ -598,7 +600,8 @@ class PrimeMoverControlPanel
 
     /**
      * Redirect to scheduled backup settings
-     * @param string $target
+     *
+     * @param int $blog_id
      */
     protected function redirectToScheduledBackupSettings($blog_id = 0)
     {
@@ -606,7 +609,8 @@ class PrimeMoverControlPanel
             $blog_id = $this->getPrimeMover()->getSystemInitialization()->getMainSiteBlogId();
         }
         $target = $this->getSystemFunctions()->getScheduledBackupSettingsUrl($blog_id);
-        wp_redirect($target);
+        
+        wp_safe_redirect( $target );
         exit;
     }
     

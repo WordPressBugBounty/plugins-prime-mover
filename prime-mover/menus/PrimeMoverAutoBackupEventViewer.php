@@ -195,14 +195,23 @@ class PrimeMoverAutoBackupEventViewer
             </p> 
         </div>
         
-        <!-- Forms are NOT created automatically, so you need to wrap the table in one to use features like bulk actions -->
+         <!-- Forms are NOT created automatically, so you need to wrap the table in one to use features like bulk actions -->
+        <?php 
+        /* phpcs:disable WordPress.Security.NonceVerification.Recommended */
+        ?>        
+        <?php
+        $page_slug = isset( $_REQUEST['page'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) : '';
+        ?>
         <form id="prime_mover_backups-filter" method="get">
-        <!-- For plugins, we also need to ensure that the form posts back to our current page -->
-            <input type="hidden" name="page" value="<?php echo esc_attr($_REQUEST['page']); ?>" />
+            <!-- For plugins, we also need to ensure that the form posts back to our current page -->
+            <input type="hidden" name="page" value="<?php echo esc_attr( $page_slug ); ?>" />
             <input type="hidden" name="prime-mover-blog-id-menu" value="<?php echo esc_attr($this->getBackupMenus()->getBlogIdUnderQuery(false))?>" />            
             <!-- Now we can render the completed list table -->
             <?php $testListTable->display() ?>
-        </form>         
+        </form>
+       <?php 
+        /* phpcs:enable WordPress.Security.NonceVerification.Recommended */
+        ?>                 
       </div>       
     <?php
     }    

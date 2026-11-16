@@ -260,34 +260,19 @@ class PrimeMoverDisplaySettings
             $this->getPrimeMover()->getSystemFunctions()->getScheduledBackupSettingsUrl() . '#prime-mover-sanitize_admins-label'
             );
         
-        $current_domain = parse_url(network_site_url(), PHP_URL_HOST);        
+        $current_domain = wp_parse_url(network_site_url(), PHP_URL_HOST);
         $sprintf = sprintf(
             wp_kses(
-                /* translators: 1: Sanitize admin settings in Toolbox URL, 2: Current network/site domain */
+                /* translators: 1: Sanitize admin settings URL, 2: Current network/site domain */
                 __(
-                    'When sanitizing admin/super-admin users is enabled, sanitize all users as well. This setting requires the <strong><em>Prime Mover -> Toolbox -> Sanitize admins</em></strong> setting to be enabled first.<br>' .  
-                    '<p class="description prime-mover-settings-paragraph">In multisite, each subsite has its own <strong>"Sanitize admins"</strong> setting; make sure to switch to the correct subsite using the blog ID switcher tool at the top of the Toolbox page before saving the setting.</p>' .
-                    '<div class="notice notice-info inline prime-mover-notice prime-mover-user-privacy-notice description prime-mover-settings-paragraph">' .
-                    '<h3 class="prime-mover-notice-heading">Sanitization Modes</h3>' .
-                    '<ul class="prime-mover-notice-list">' .
-                    '<li>' .
-                    '<strong>Safe-Discard Mode (Default):</strong> Blocks all emails (e.g., <code>clr_am9obi5kb2...@err.loc</code>). Outbound emails cannot be sent or received.' .
-                    '</li>' .
-                    '<li>' .
-                    '<strong>Developer Mode:</strong> Enables email testing via plus-addressing (e.g., <code>dev+s_a1b2c3d4_u1000@gmail.com</code>). Outbound emails can be sent and received.<br>' .
-                    '<span class="prime-mover-notice-subtext">To activate, define this in <code>%2$s</code>\'s <code>wp-config.php</code> file (Gmail or Outlook recommended):</span><br>' .
-                    '<code class="prime-mover-code-block">define( \'PRIME_MOVER_DEV_EMAIL_OVERRIDE\', \'yourname@gmail.com\' );</code><br>' .
-                    '<em class="prime-mover-notice-note">Note: If using a custom domain email, ensure your mail provider supports plus-addressing (+).</em>' .
-                    '</li>' .
-                    '</ul>' .
-                    '</div>',
+                    'When sanitizing admin/super-admin users is enabled, sanitize all users as well. This setting requires the <strong><em>Prime Mover -> Toolbox -> Sanitize admins</em></strong> setting to be enabled first.<br><p class="description prime-mover-settings-paragraph">In multisite, each subsite has its own <strong>"Sanitize admins"</strong> setting; make sure to switch to the correct subsite using the blog ID switcher tool at the top of the Toolbox page before saving the setting.</p><div class="notice notice-info inline prime-mover-notice prime-mover-user-privacy-notice description prime-mover-settings-paragraph"><h3 class="prime-mover-notice-heading">Sanitization Modes</h3><ul class="prime-mover-notice-list"><li><strong>Safe-Discard Mode (Default):</strong> Blocks all emails (e.g., <code>clr_am9obi5kb2...@err.loc</code>). Outbound emails cannot be sent or received.</li><li><strong>Developer Mode:</strong> Enables email testing via plus-addressing (e.g., <code>dev+s_a1b2c3d4_u1000@gmail.com</code>). Outbound emails can be sent and received.<br><span class="prime-mover-notice-subtext">To activate, define this in <code>%2$s</code>\'s <code>wp-config.php</code> file (Gmail or Outlook recommended):</span><br><code class="prime-mover-code-block">define( \'PRIME_MOVER_DEV_EMAIL_OVERRIDE\', \'yourname@gmail.com\' );</code><br><em class="prime-mover-notice-note">Note: If using a custom domain email, ensure your mail provider supports plus-addressing (+).</em></li></ul></div>',
                     'prime-mover'
                     ),
                 [
                     'a'      => [ 'href' => true ],
                     'br'     => [],
                     'strong' => [],
-                    'h3'     => ['class' => true],
+                    'h3'     => [ 'class' => true ],
                     'em'     => [ 'class' => true ],
                     'ul'     => [ 'class' => true ],
                     'li'     => [],

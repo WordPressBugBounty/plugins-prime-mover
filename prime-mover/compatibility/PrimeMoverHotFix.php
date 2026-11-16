@@ -295,7 +295,7 @@ class PrimeMoverHotFix
     private function mapDeep($value) {
         $callback = [$this, 'stripslashesFromStringsOnly'];
         if (is_object($value) && $value instanceof __PHP_Incomplete_Class) {
-            return $value;
+            return null;
         }
         if (is_array($value)) {
             foreach ($value as $index => $item) {
@@ -308,11 +308,11 @@ class PrimeMoverHotFix
                     $value[$property_name] = $this->mapDeep($property_value);
                 } else {
                     $value->$property_name = $this->mapDeep($property_value);
-                }                
+                }
             }
         } else {
             $value = call_user_func($callback, $value);
-        }        
+        }
         return $value;
     }
     

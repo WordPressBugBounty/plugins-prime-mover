@@ -111,11 +111,16 @@ class PrimeMoverResumableDownloadStream
         }
         $ranges = NULL;
         $t = 0;
-        if ($_SERVER['REQUEST_METHOD'] == 'GET' && isset($_SERVER['HTTP_RANGE']) && $range = stristr(trim($_SERVER['HTTP_RANGE']), 'bytes=')) {
+        
+        $request_method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+        $http_range     = isset( $_SERVER['HTTP_RANGE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) ) : '';
+        
+        if ( $request_method === 'GET' && ! empty( $http_range ) && $range = stristr( trim( $http_range ), 'bytes=' ) ) {
             $range = substr($range, 6);
             $ranges = explode(',', $range);
             $t = count($ranges);
         }
+        
         header("Accept-Ranges: bytes");
         header("Content-Transfer-Encoding: binary");
         header(sprintf('Content-Disposition: attachment; filename="%s"', $this->name));
@@ -124,7 +129,7 @@ class PrimeMoverResumableDownloadStream
             header("HTTP/1.1 206 Partial Content");
             
             if ($t === 1) {
-                header("Content-Type: application/octet-stream");                
+                header("Content-Type: application/octet-stream");
                 $this->pushSingle($ranges[0]);
             } else {
                 $this->pushMulti($ranges);
@@ -135,7 +140,7 @@ class PrimeMoverResumableDownloadStream
             $this->getSystemFunctions()->flush();
             $this->readFile();
         }
-    }    
+    }
     
     /**
      * Refactored

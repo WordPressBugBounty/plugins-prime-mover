@@ -2,6 +2,22 @@
 
 **This is a list detailing changes for all Prime Mover releases.**
 
+= 2.2.0 =
+
+* Performance: Improve overall export and restore log performance by reducing file sizes.
+* Deprecated: Remove PRIME_MOVER_PLUGIN_MANAGER_LOG constant and primeMoverMaybeEnablePluginManagerLog() for better security/performance.
+* Compatibility: Fixed high-severity issues reported by Plugin Check.
+* Fixed: translation mechanism errors in some files.
+* Fixed: Outdated clipboard JS library.
+* Fixed: Issues with fonts and resources rendering in CORS.
+* Fixed: Refactored restore query handling for better performance and security.
+* Fixed: Updated Freemius SDK library to the latest version.
+* Compatibility: Moved the Freemius library to the vendors directory for better compliance with guidelines.
+* Usability: Reduce the plugin's total zip file size to make it easier to use in limited shared environments.
+* Security: Fixed remaining unescaped outputs in direct plugin HTML.
+* Compatibility: Bump the minimum supported WordPress version to 5.2.
+* Compatibility: Tested for compatibility with WordPress 7.1 release. 
+
 = 2.1.6 =
 
 * Compatibility: Better compatibility with multisite parallel import and restore. 

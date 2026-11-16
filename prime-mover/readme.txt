@@ -3,9 +3,9 @@ Contributors: codexonics, freemius
 Donate link: https://codexonics.com
 Tags: migrate wordpress, multisite migration, clone, backup
 Requires at least: 5.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 License: GPLv3 or later
 License URI: https://codexonics.com
 
@@ -105,6 +105,15 @@ Update now to get all the latest bug fixes, improvements, and features!
 
 == Changelog ==
 
+= 2.2.3 =
+
+* Security: Second-order object injection residual of CVE-2026-115806. (Credit: Aabideen Bangash)
+* Feature: Added support for the PRO feature: Backup package notes.
+* Performance: Minified the CSS and JS for best performance.
+* Performance: Removed the outdated languages folder to save space.
+* Coding standards: Handled remaining issues reported by Plugin Check.
+* Compatibility: Tested for compatibility with WordPress 7.2.
+
 = 2.2.2 =
 
 * Feature: Added support for PRO feature: user sanitization and privacy during export/import.
@@ -122,21 +131,5 @@ Update now to get all the latest bug fixes, improvements, and features!
 * Security: Resolved an unauthorized directory deletion issue involving the WPRIME folder. (Credit: Sarvar Eshboyev)
 * Security: Resolved XSS issues on the package manager page. (Credit: Sarvar Eshboyev)
 * Fixed: Added containment rules on directory and file deletions.
-
-= 2.2.0 =
-
-* Performance: Improve overall export and restore log performance by reducing file sizes.
-* Deprecated: Remove PRIME_MOVER_PLUGIN_MANAGER_LOG constant and primeMoverMaybeEnablePluginManagerLog() for better security/performance.
-* Compatibility: Fixed high-severity issues reported by Plugin Check.
-* Fixed: translation mechanism errors in some files.
-* Fixed: Outdated clipboard JS library.
-* Fixed: Issues with fonts and resources rendering in CORS.
-* Fixed: Refactored restore query handling for better performance and security.
-* Fixed: Updated Freemius SDK library to the latest version.
-* Compatibility: Moved the Freemius library to the vendors directory for better compliance with guidelines.
-* Usability: Reduce the plugin's total zip file size to make it easier to use in limited shared environments.
-* Security: Fixed remaining unescaped outputs in direct plugin HTML.
-* Compatibility: Bump the minimum supported WordPress version to 5.2.
-* Compatibility: Tested for compatibility with WordPress 7.1 release. 
 
 See the previous changelogs in changelog.txt.

@@ -363,7 +363,9 @@ class PrimeMoverUploadUtilities
         if ( ! $blog_id ) {
             return false;
         }
+        /* phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */
         $files = $_FILES;
+        /* phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended */
         if (! $this->getSystemAuthorization()->isUserAuthorized() || ! isset($uploads_ajax_input['chunk'])) {
             do_action('prime_mover_log_processed_events', "Unauthorized chunk processing.", $blog_id, 'import', 'validateChunkUploadCall', $this); 
             return false;
@@ -696,7 +698,7 @@ class PrimeMoverUploadUtilities
                     @PrimeMoverBridgeIO::call('fclose', $in);
                     
                     do_action('prime_mover_log_processed_events', "Asssembled chunk $i back to the main zip", $import_blog_id, 'import', 'maybeReassembleImportPackageChunks', $this);
-                    unlink($filePath . '-' . $i . '.part');
+                    wp_delete_file($filePath . '-' . $i . '.part');
                 }
             }
             

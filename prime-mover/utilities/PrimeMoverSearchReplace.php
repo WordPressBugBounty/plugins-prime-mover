@@ -1460,7 +1460,7 @@ final class PrimeMoverSearchReplace extends DupxUpdateEngine
             $errorCode = $reflect_errno->invoke($wpdb->dbh);
             
             if (in_array($errorCode, array(1317, 2006, 2013))) {
-                $delay = ($baseDelayMs * ($i + 1)) + rand(0, 500);
+                $delay = ($baseDelayMs * ($i + 1)) + wp_rand(0, 500);
                 do_action('prime_mover_log_processed_events', "Query killed/lost (Error $errorCode). Waiting {$delay}ms to dodge killer." , $blog_id, 'import', 'load', 'mysqliQuery');
                 usleep($delay * 1000);
             } else {

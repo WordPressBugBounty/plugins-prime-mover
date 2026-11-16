@@ -306,8 +306,18 @@ class PrimeMoverToolBox
             <?php 
                 $settings_url = esc_url($this->getFreemiusIntegration()->getSettingsPageUrl() . '#prime-mover-sanitizeusers_global_status-label');
                 
-                /* translators: %s: Base setting security URL */
-                echo sprintf(__('Note: Supports Safe-Discard Mode (@err.loc) and Developer Mode (plus-addressing). To configure Developer Mode or sanitize all users, visit <a href="%s">Settings -> Security</a>.', 'prime-mover'), $settings_url);
+                echo sprintf(
+                    wp_kses(
+                        /* translators: %s: Base setting security URL */
+                        __( 'Note: Supports Safe-Discard Mode (@err.loc) and Developer Mode (plus-addressing). To configure Developer Mode or sanitize all users, visit <a href="%s">Settings -> Security</a>.', 'prime-mover' ),
+                        [
+                            'a' => [
+                                'href' => [],
+                            ],
+                        ]
+                        ),
+                    esc_url( $settings_url )
+                    );
             ?>      
         </div>     
         

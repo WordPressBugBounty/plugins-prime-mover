@@ -124,3 +124,106 @@ input::-webkit-calendar-picker-indicator {
 .prime-mover-backup-menu-wrap .prime-mover-edit-site-actions {
 	margin-top: 10px;
 }
+
+/* Prime Mover backup notes */
+/* Target the table cell container */
+
+td.package_notes.column-package_notes {
+    vertical-align: middle;
+}
+
+/* Populated Note Text Styling */
+td.package_notes.column-package_notes .prime-mover-package-notes {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #2c3338;
+    max-width: 280px;
+    word-break: break-word;
+    display: inline-block;
+}
+
+/* Optional: Add a subtle hover or icon cue if you render an edit pencil inside */
+td.package_notes.column-package_notes .prime-mover-package-notes:hover {
+    cursor: pointer;
+}
+
+/* Empty State / Add Note Placeholder */
+td.package_notes.column-package_notes .prime-mover-add-note-placeholder {
+    color: #2271b1;
+    text-decoration: none;
+    font-size: 13px;
+    display: inline-block;
+}
+
+td.package_notes.column-package_notes .prime-mover-add-note-placeholder:hover {
+    text-decoration: underline;
+}
+
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn {
+    color: #2271b1;               /* WordPress admin blue */
+    font-size: 13px;
+    text-decoration: none;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn:hover,
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn:focus {
+    color: #135e96;               /* Darker blue on hover/focus */
+    text-decoration: underline;
+}
+
+/* --- Add Note Trigger Button Styling --- */
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn {
+    color: #2271b1;
+    font-size: 13px;
+    text-decoration: none !important;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Force parent button to NEVER use native text decoration on hover/focus */
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn:hover,
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn:focus {
+    color: #135e96;
+    text-decoration: none !important;
+}
+
+/* Apply underline ONLY to the text span */
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn:hover .prime-mover-add-note-text,
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn:focus .prime-mover-add-note-text {
+    display: inline-block;
+    border-bottom: 1px solid #135e96;
+    line-height: 1.1;
+    text-decoration: none !important;
+}
+
+/* Icon styling - strictly isolated */
+td.package_notes.column-package_notes button.button-link.prime-mover-add-note-btn .prime-mover-add-note-icon {
+    font-size: 13px;
+    width: 13px;
+    height: 13px;
+    margin-top: 1px;
+    text-decoration: none !important;
+}
+
+/* --- Package Manager Notes Edit Icon --- */
+td.package_notes.column-package_notes .prime-mover-edit-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: #a7aaad;
+    vertical-align: middle;
+    margin-left: 4px;
+}

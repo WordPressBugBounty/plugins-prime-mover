@@ -399,11 +399,17 @@ class PrimeMoverHookedMethods
         if (! $this->getSystemAuthorization()->isUserAuthorized()) {
             return;
         }
+
+        $min = '.min';
+        if (defined('SCRIPT_DEBUG') && SCRIPT_DEBUG) {
+            $min = '';
+        }
         
         if ($this->getSystemFunctions()->maybeLoadMenuAssets()) {
+            $css_file = "prime-mover-panel-icon$min.css";            
             wp_enqueue_style(
                 'prime_mover_panel_dashicons',
-                esc_url_raw(plugins_url('res/css/prime-mover-panel-icon.css', dirname(__FILE__))),
+                esc_url_raw( plugins_url( "res/css/{$css_file}", dirname( __FILE__ ) ) ),
                 [],
                 PRIME_MOVER_VERSION
                 );
@@ -413,15 +419,14 @@ class PrimeMoverHookedMethods
             return;
         }
         $this->getSystemInitialization()->setIsNetworkSites(true);
-        $min = '.min';
-        if ( defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ) {
-            $min = '';
-        }
+
         $core_js = "prime-mover-js-network-admin$min.js";
-        $jszip = "zip.js";
+        $jszip = "zip$min.js";
         
         $uncompress_js = "uncompress$min.js"; 
         $untar_js = "libuntar$min.js"; 
+        $prime_mover_network_admin_css = "prime_mover_css_network_admin$min.css";        
+        
         if ( ! is_multisite() ) {
             remove_all_actions( 'admin_notices' );
         }
@@ -456,7 +461,7 @@ class PrimeMoverHookedMethods
         
         wp_enqueue_style(
             'prime_mover_css_network_admin',
-                esc_url_raw(plugins_url('res/css/prime_mover_css_network_admin.css', dirname(__FILE__))),
+                esc_url_raw(plugins_url("res/css/$prime_mover_network_admin_css", dirname(__FILE__))),
                 ['wp-jquery-ui-dialog'],
                 PRIME_MOVER_VERSION
                 );
@@ -748,14 +753,5 @@ class PrimeMoverHookedMethods
                 do_action("prime_mover_admin_notices");
             }
         }
-    }
-    
-    /**
-     * Load plugin text domain
-     * @tested Codexonics\PrimeMoverFramework\Tests\TestPrimeMoverHookedMethods::itLoadsPluginTextDomain()
-     */
-    public function loadPluginTextdomain()
-    {
-        load_plugin_textdomain( 'prime-mover', false, basename(PRIME_MOVER_PLUGIN_PATH) . '/languages/' );
     }
 }

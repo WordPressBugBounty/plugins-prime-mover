@@ -242,13 +242,13 @@ class PrimeMoverTroubleshootingMarkup
         }
         
         if (file_exists($download_path)) {
-            $generatedFilename = $initialname . date('m-d-Y_hia') . '.log';
+            $generatedFilename = $initialname . gmdate('m-d-Y_hia') . '.log';
             header('Content-Type: text/plain');
             header('Content-Disposition: attachment; filename="'. $generatedFilename .'"');
             header('Content-Length: ' . filesize($download_path));
             $this->getSystemFunctions()->readfileChunked($download_path, false, true);
             if ('siteinformation' === $logtype) {
-                unlink($download_path);
+                wp_delete_file($download_path);
             }            
             exit;
         } 

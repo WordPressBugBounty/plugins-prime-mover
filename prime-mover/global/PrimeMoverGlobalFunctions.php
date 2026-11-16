@@ -517,12 +517,16 @@ if (!function_exists('prime_mover_auto_deactivate_plugin')) {
 if (!function_exists('prime_mover_get_user_ip')) {
     function prime_mover_get_user_ip()
     {
-        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            $ip = $_SERVER['HTTP_CLIENT_IP'];
-        } elseif (! empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+        $http_client_ip   = isset($_SERVER['HTTP_CLIENT_IP']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_CLIENT_IP'])) : '';
+        $http_x_forwarded = isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR'])) : '';
+        $remote_addr      = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        
+        if (!empty($http_client_ip)) {
+            $ip = $http_client_ip;
+        } elseif (!empty($http_x_forwarded)) {
+            $ip = $http_x_forwarded;
         } else {
-            $ip = $_SERVER['REMOTE_ADDR'];
+            $ip = $remote_addr;
         }
         
         if (!$ip || !is_string($ip)) {

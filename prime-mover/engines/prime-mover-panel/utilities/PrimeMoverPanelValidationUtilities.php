@@ -122,9 +122,22 @@ class PrimeMoverPanelValidationUtilities
         add_filter("prime_mover_get_validation_id_settings_radio_validation", [$this, 'returnValidationRadioSettings'], 10, 2);
         add_filter("prime_mover_get_validation_id_settings_autobackup_schedule_validation", [$this, 'returnValidationAutoBackupSchedule'], 10, 2);
         
-        add_filter("prime_mover_get_validation_id_save_user_sanitization_exclusion", [$this, 'returnValidationUserExclusionSanitization'], 10); 
+        add_filter("prime_mover_get_validation_id_save_user_sanitization_exclusion", [$this, 'returnValidationUserExclusionSanitization'], 10);
+        add_filter("prime_mover_get_validation_id_get_package_notes", [$this, 'returnValidationPackageNotes'], 10); 
     }  
 
+    /**
+     * Return validation exclusion sanitization for users
+     * @return string[]
+     */
+    public function returnValidationPackageNotes()
+    {
+        return [
+            'nonce' => 'nonce',
+            'blog_id' => 'positive_int'
+        ];
+    }
+    
     /**
      * Return validation exclusion sanitization for users
      * @return string[]

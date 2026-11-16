@@ -989,7 +989,9 @@ class PrimeMoverSystemChecks implements PrimeMoverSystemCheck
      */
     public function isWampServer()
     {
-        return ($this->isWindows() && ! empty($_SERVER['DOCUMENT_ROOT']) && strpos(strtolower($_SERVER['DOCUMENT_ROOT']), 'wamp') !== false);
+        $document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
+        
+        return ( $this->isWindows() && ! empty( $document_root ) && strpos( strtolower( $document_root ), 'wamp' ) !== false );
     }
     
     /**

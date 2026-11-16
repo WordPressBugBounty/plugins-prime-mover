@@ -261,6 +261,9 @@ class PrimeMoverSystemInitialization implements PrimeMoverSystemInitialize
     /** @var string */
     private $prime_mover_singlesite_upgraded_2;
     
+    /** @var string */
+    private $prime_mover_package_notes;
+    
     /** @var integer */
     private $prime_mover_current_db_export_user;
     
@@ -438,6 +441,7 @@ class PrimeMoverSystemInitialization implements PrimeMoverSystemInitialize
         $this->prime_mover_current_db_export_user = 0;
         $this->root_backup_dir_unwritable = [];
         $this->prime_mover_exclude_sanitization = '_prime_mover_exclude_sanitization';
+        $this->prime_mover_package_notes = 'prime_mover_package_notes';
         
         $this->int_types = [
             'tinyint',
@@ -458,6 +462,15 @@ class PrimeMoverSystemInitialization implements PrimeMoverSystemInitialize
         return $this->prime_mover_exclude_sanitization;
     }
 
+    /**
+     * Get Prime Mover package notes option
+     * @return string
+     */
+    public function getPrimeMoverPackageNotesOption()
+    {
+        return $this->prime_mover_package_notes;
+    }
+    
     /**
      * Check if root backup directory permissions
      * Returns true if unwritable
@@ -1283,15 +1296,17 @@ class PrimeMoverSystemInitialization implements PrimeMoverSystemInitialize
         if ('get' === $mode) {
             return filter_input_array(INPUT_GET, $args);
         }
-        if ('server' === $mode) {            
+        if ('server' === $mode) {
             $output = [];
             foreach ($args as $arg => $filter) {
                 if (isset($_SERVER[$arg])) {
-                    $output[$arg] = filter_var($_SERVER[$arg], $filter);
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server parameters are safely filtered and validated via filter_var().
+                    $server_val   = wp_unslash($_SERVER[$arg]);
+                    $output[$arg] = filter_var($server_val, $filter);
                 } else {
                     $output[$arg] = null;
                 }
-            }            
+            }
             return $output;
         }
     }
@@ -2492,11 +2507,11 @@ Options -Indexes
                 return PRIME_MOVER_COPY_MEDIA_SHELL_USER_AGENT;
             }
             
-        if (isset($_SERVER['HTTP_USER_AGENT'])) {
-            return $_SERVER['HTTP_USER_AGENT'];
-        } else {
-            return '';
-        }
+            if (isset($_SERVER['HTTP_USER_AGENT'])) {
+                return sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT']));
+            } else {
+                return '';
+            }
     }
     
     /**
@@ -2911,8 +2926,8 @@ Options -Indexes
     public function getHttpHost()
     {
         $ret = '';
-        if ( ! empty($_SERVER['HTTP_HOST']) ) {
-            $ret = $_SERVER['HTTP_HOST'];
+        if ( ! empty( $_SERVER['HTTP_HOST'] ) ) {
+            $ret = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) );
         }
         return $ret;
     }
@@ -2926,8 +2941,8 @@ Options -Indexes
     public function getRequestMethod()
     {
         $ret = '';
-        if ( ! empty($_SERVER['REQUEST_METHOD']) ) {
-            $ret = $_SERVER['REQUEST_METHOD'];
+        if ( ! empty( $_SERVER['REQUEST_METHOD'] ) ) {
+            $ret = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) );
         }
         return $ret;
     }

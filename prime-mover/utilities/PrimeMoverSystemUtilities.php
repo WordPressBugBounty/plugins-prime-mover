@@ -1245,7 +1245,13 @@ class PrimeMoverSystemUtilities
      */
     private function isSafari()
     {
-        return (isset($_SERVER['HTTP_USER_AGENT']) && false !== stripos( $_SERVER['HTTP_USER_AGENT'], 'Safari' ) && false === stripos( $_SERVER['HTTP_USER_AGENT'], 'Chrome'));
+        if ( ! isset( $_SERVER['HTTP_USER_AGENT'] ) ) {
+            return false;
+        }
+        
+        $user_agent = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) );
+        
+        return ( false !== stripos( $user_agent, 'Safari' ) && false === stripos( $user_agent, 'Chrome' ) );
     }
  
     /**

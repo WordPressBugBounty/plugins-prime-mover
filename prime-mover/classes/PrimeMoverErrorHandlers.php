@@ -420,7 +420,7 @@ class PrimeMoverErrorHandlers
         $persist = apply_filters('prime_mover_persist_troubleshooting_logs', $persist);
         
         if (file_exists($troubleshooting_path) && ! $diffmode && ! $persist) {
-            unlink($troubleshooting_path);
+            wp_delete_file($troubleshooting_path);
         }
     }
 
@@ -488,7 +488,7 @@ class PrimeMoverErrorHandlers
         if (is_array($log)) {
             $log = $this->printError($log);
         }
-        $time = date("Y-m-d H:i:s");
+        $time = gmdate("Y-m-d H:i:s");
         if (is_object($object)) {
             $object_logged = get_class($object);
         } else {

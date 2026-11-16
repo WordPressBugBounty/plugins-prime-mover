@@ -673,10 +673,14 @@ class PrimeMoverDatabaseUtilities
     {
         $wpdb = $this->getSystemInitialization()->getWpdB();
         $usermeta_table = $this->getSystemFunctions()->getUserMetaTableName();
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $columns = $wpdb->get_results("SHOW COLUMNS FROM `{$usermeta_table}` WHERE Extra = 'auto_increment'", ARRAY_A);
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $columns = $wpdb->get_results(
+            "SHOW COLUMNS FROM `{$usermeta_table}` WHERE Extra = 'auto_increment'",
+            ARRAY_A
+        );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         
-        return (is_array($columns) && empty($columns));        
+        return (is_array($columns) && empty($columns));
     }
     
     /**
@@ -701,8 +705,11 @@ class PrimeMoverDatabaseUtilities
             return $ret['db_port'];
         }        
         $wpdb = $this->getSystemInitialization()->getWpdB();
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching 
+        
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $result = $wpdb->get_results("SHOW VARIABLES WHERE Variable_name = 'port'", ARRAY_N);
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        
         if (!is_array($result) ) {
             return $port;
         }
@@ -841,11 +848,14 @@ class PrimeMoverDatabaseUtilities
     {
         if (!$table) {
             return null;
-        }        
+        }
         $wpdb = $this->getSystemInitialization()->getWpdB();
         $sql = $wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table);
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+        
+        /* phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared */
         $res = $wpdb->get_results($sql, ARRAY_A);
+        /* phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared */
+        
         if (!is_array($res)) {
             return null;
         }
@@ -903,9 +913,10 @@ class PrimeMoverDatabaseUtilities
         $user_columns = esc_sql($user_columns);
         $user_columns_in_string = "'" . implode("','", $user_columns) . "'";
         
+        /* phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter */
         $sql = "SHOW COLUMNS FROM `{$table}` WHERE Field IN ($user_columns_in_string)";
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $res = $wpdb->get_results($sql, ARRAY_A);
+        /* phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter */
 
         if (!is_array($res) || empty($res)) {
             return [];
@@ -1012,8 +1023,10 @@ class PrimeMoverDatabaseUtilities
     protected function queryPrimaryKeys($table = '')
     {
         $wpdb = $this->getSystemInitialization()->getWpdB();
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        return $wpdb->get_results("SHOW KEYS FROM `{$table}` WHERE Key_name = 'PRIMARY' OR (Non_unique = 0 AND `Null` = '')", ARRAY_A);  
+        
+        /* phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter */
+        return $wpdb->get_results("SHOW KEYS FROM `{$table}` WHERE Key_name = 'PRIMARY' OR (Non_unique = 0 AND `Null` = '')", ARRAY_A);
+        /* phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter */
     }
     
     /**
@@ -1024,12 +1037,15 @@ class PrimeMoverDatabaseUtilities
     protected function processOrderByKeys($table = '', $primary_keys = [])
     {
         $wpdb = $this->getSystemInitialization()->getWpdB();
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $columns = $wpdb->get_results("SHOW COLUMNS FROM `{$table}`", ARRAY_A);  
+        
+        /* phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter */
+        $columns = $wpdb->get_results("SHOW COLUMNS FROM `{$table}`", ARRAY_A);
+        /* phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter */
+        
         $orderbycolumn = '';
         foreach ($columns as $column) {
-            if (!empty($column['Field']) && !empty($column['Null']) && 'NO' === $column['Null']) {                
-                $orderbycolumn = $column['Field'];                
+            if (!empty($column['Field']) && !empty($column['Null']) && 'NO' === $column['Null']) {
+                $orderbycolumn = $column['Field'];
                 $orderbycolumn = "`{$orderbycolumn}`";
                 $primary_keys[$table] = ['orderby' => [$orderbycolumn]];
                 

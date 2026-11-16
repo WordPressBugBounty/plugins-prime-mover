@@ -733,6 +733,45 @@ class PrimeMoverBackupUtilities
     }
     
     /**
+     * Delete notes on package delete
+     * @param number $blog_id
+     * @param string $package_id
+     * @param boolean $delete_all_notes
+     */
+    public function deleteNoteOnPackageDelete($blog_id =0, $package_id = '', $delete_all_notes = false)
+    {
+        if (!$this->getSystemAuthorization()->isUserAuthorized()) {
+            return;
+        }
+        
+        $update = false;
+        $blog_id = absint($blog_id);
+        $master_notes = $this->getSystemFunctions()->getSiteOption($this->getSystemInitialization()->getPrimeMoverPackageNotesOption(), []);
+        if (!is_array($master_notes)) {
+            return;
+        }
+        
+        if (false === $delete_all_notes && $blog_id && $package_id && isset($master_notes[$blog_id][$package_id])) {
+            $update = true;
+            unset($master_notes[$blog_id][$package_id]);
+        }
+        
+        if (true === $delete_all_notes && $blog_id && isset($master_notes[$blog_id])) {
+            $update = true;
+            unset($master_notes[$blog_id]);
+        }
+        
+        $autoload = null;
+        if (!is_multisite()) {
+            $autoload = false;
+        }
+      
+        if ($update) {
+            $this->getSystemFunctions()->updateSiteOption($this->getSystemInitialization()->getPrimeMoverPackageNotesOption(), $master_notes, false, '', true, false, $autoload);
+        }                
+    }
+    
+    /**
      * Check if we are processsing in progress packages that created by auto backup
      * @param array $in_progress_packages
      * @param array $package_meta

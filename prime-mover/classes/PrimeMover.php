@@ -202,20 +202,8 @@ class PrimeMover
         /** Basic menu related hooks */ 
         add_action('network_admin_menu', [$this,'addMenuPage']);
         add_action('admin_menu', [$this,'addMenuPage'], 0);
-        add_action('admin_enqueue_scripts', [$this, 'removeDistractionsOnSettingsPage'], 5, 1);
-        
-        /** Translation-ready */
-        add_action('init', [$this, 'loadPluginTextdomain']);        
+        add_action('admin_enqueue_scripts', [$this, 'removeDistractionsOnSettingsPage'], 5, 1);       
     }   
-    
-    /**
-     * Load plugin text domain
-     * @tested Codexonics\PrimeMoverFramework\Tests\TestPrimeMover::itLoadsPluginTextDomain()
-     */
-    public function loadPluginTextdomain()
-    {
-        $this->getHookedMethods()->loadPluginTextdomain();
-    }
     
     /**
      * Settings page cleanup

@@ -315,13 +315,14 @@ class PrimeMoverShutdownUtilities
             return preg_replace_callback("/(&#[0-9]+;)/", function($m) { return mb_convert_encoding($m[1], "UTF-8", "HTML-ENTITIES"); }, $input);
         };
         $plainText = function($input) use ($entitiesToUtf8) {
-            return trim(html_entity_decode($entitiesToUtf8(strip_tags($input))));
+            return trim( html_entity_decode( $entitiesToUtf8( wp_strip_all_tags( $input ) ) ) );
         };
         $titlePlainText = function($input) use ($plainText) {
             return '# '.$plainText($input);
         };
         
         ob_start();
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_phpinfo -- Required for generating diagnostic system configuration reports.
         phpinfo(-1);
         
         $phpinfo = array('phpinfo' => array());

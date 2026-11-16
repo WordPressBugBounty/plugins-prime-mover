@@ -415,7 +415,7 @@ class PrimeMoverFactory
         if (!file_exists($mu)) {
             return;
         }
-        unlink($mu);
+        wp_delete_file($mu);
     }
     
     /**
