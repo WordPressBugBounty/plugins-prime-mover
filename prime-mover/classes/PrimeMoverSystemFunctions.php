@@ -203,16 +203,22 @@ class PrimeMoverSystemFunctions
      * @return string
      * @codeCoverageIgnore
      */
-    public function fileSize64($file = '')
+    public function fileSize64($file = '') 
     {
-        if (8 === PHP_INT_SIZE) {
-            //64-bit already
-            return filesize($file);
+        if (!is_string($file) || '' === $file) {
+            return false;
+        }
+        
+        if ( 8 === PHP_INT_SIZE ) {
+            // 64-bit already; suppress stat warning if a temp file disappeared mid-process.
+            $size = @filesize($file);
+            
+            return false === $size ? false : $size;
         }
         
         return $this->realFileSize($file);
     }
-
+    
     /**
      * Credits: https://www.php.net/manual/en/function.filesize.php#121406
      * 32-bit compatible
@@ -832,6 +838,7 @@ class PrimeMoverSystemFunctions
         }        
         $file = str_replace( '\\', '/', $file);        
         if ('f' == $type || $wp_filesystem->is_file($file)) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Intentional raw unlink() because this is used before WP 6.7.0, where wp_delete_file still does not return a value.
             return @unlink( $file );
         }
         if (!$recursive && $wp_filesystem->is_dir($file)) {

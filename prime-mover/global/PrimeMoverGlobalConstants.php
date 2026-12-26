@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PRIME_MOVER_VERSION', '2.2.3');
+define('PRIME_MOVER_VERSION', '2.2.4');
 define('PRIME_MOVER_PLUGIN_CODENAME', 'Prime Mover');
 define('PRIME_MOVER_PRO_PLUGIN_CODENAME', 'Prime Mover PRO');
 define('PRIME_MOVER_BACKUP_MARKUP_VERSION', '1.2.0');
@@ -197,6 +197,10 @@ if (!defined('PRIME_MOVER_XDEBUG_DEV_MODE')) {
 
 if (!defined('PRIME_MOVER_CRON_DELETE_TMP_INTERVALS')) {
     define('PRIME_MOVER_CRON_DELETE_TMP_INTERVALS', 86400);
+}
+
+if (!defined('PRIME_MOVER_CRON_DELETE_PARTFILE_INTERVALS')) {
+    define('PRIME_MOVER_CRON_DELETE_PARTFILE_INTERVALS', 172800);
 }
 
 if (!defined('PRIME_MOVER_RETRY_TIMEOUT_SECONDS')) {
@@ -436,7 +440,8 @@ if (!defined('PRIME_MOVER_DEFAULT_EXCLUDED_PLUGINS')) {
     define('PRIME_MOVER_DEFAULT_EXCLUDED_PLUGINS', json_encode (
         [
             'advanced-wp-reset.php',
-            'all-in-one-wp-migration'
+            'all-in-one-wp-migration',
+            'wp-health'
         ]
         ));
 }

@@ -157,53 +157,8 @@ class PrimeMoverFreemiusIntegration
         $freemius->add_filter('known_license_issues_url', [$this, 'filterLicenseIssuesUrl']);
         
         $freemius->add_action('after_account_details', [$this, 'unableToActivateLicenseAccountDetails'], 100);
-        $freemius->add_action('after_account_details', [$this, 'maybeInviteToUpgrade'], 10);
-        $freemius->add_action('after_network_account_connection', [$this, 'maybeRedirectToAccountPage'], 10, 1); 
-        
+        $freemius->add_action('after_account_details', [$this, 'maybeInviteToUpgrade'], 10);        
         $freemius->add_action('after_account_details', [$this, 'handleWhiteLabelDeactivation'], 5);
-    }
-
-    /**
-     * Maybe redirect to account page
-     * Hooked to `after_network_account_connection` action
-     * @param boolean $user
-     */
-    public function maybeRedirectToAccountPage($user = false)
-    {
-        if (!$this->getSystemAuthorization()->isUserAuthorized()) {
-            return;
-        }
-        
-        if (false !== $user ) {
-            return;
-        }
-        
-        if (!function_exists('fs_is_network_admin')) {
-            return;
-        }
-        
-        if (!fs_is_network_admin()) {
-            return;
-        }
-                
-        if (true === $this->getFreemius()->is_anonymous()) {
-            return;
-        } 
-        
-        $result['success'] = true;
-        $result['next_page'] = esc_url_raw($this->getFreemius()->get_account_url());
-        
-        $this->jsonEncode($result);
-    }
-    
-    /**
-     * Output json code
-     * @param array $result
-     */
-    protected function jsonEncode($result = [])
-    {
-        echo json_encode($result);
-        exit; 
     }
      
     /**

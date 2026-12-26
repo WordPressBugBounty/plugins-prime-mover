@@ -1450,6 +1450,21 @@ class PrimeMoverSystemUtilities
     {
         return $this->getSystemFunctions()->getSystemAuthorization();
     }
+ 
+    /**
+     * Get blog details
+     * @param number $target_id
+     * @return number
+     */
+    protected function getBlogDetails($target_id = 0)
+    {
+        $blog_details = get_blog_details($target_id);
+        if (!$blog_details) {
+            return $target_id;
+        }
+        
+        return 0;
+    }
     
     /**
      * @compatible 5.6
@@ -1472,9 +1487,9 @@ class PrimeMoverSystemUtilities
             $valid = true;
         }
         
-        if ($this->isInsertQueryForFiltering($query, $property) && $valid) {
-            if (!$target_id && 'blogs' === $property && 'blog_id' === $column && $this->validateChangeBlogIdRequest()) {
-                $target_id = $this->validateChangeBlogIdRequest();
+        if ($this->isInsertQueryForFiltering($query, $property) && $valid) {            
+            if ($target_id && 'blogs' === $property && 'blog_id' === $column) {
+                 $target_id = $this->getBlogDetails($target_id);
             }
             
             $target_id = (int)$target_id;
@@ -1522,51 +1537,49 @@ class PrimeMoverSystemUtilities
      * @return number
      * @compatible 5.6
      */
-    protected function validateChangeBlogIdRequest()
+    public function validateChangeBlogIdRequest()
     {
         $valid = 0;
         $post = $this->getPostedRequest();
-        if (! $post) {
+        if (!$post) {
             return $valid;
         }
         
-        if (! isset($post['add-site'])) {
+        if (!isset($post['add-site'])) {
             return $valid;
         }
         
-        if (! isset($post['prime_mover_changeblogid_nonce'])  ||
-            ! isset($post['prime_mover_target_blog_id'])) {
-                return $valid;
-            }
-            $nonce = $post['prime_mover_changeblogid_nonce'];
-            $blog_id = (int) $post['prime_mover_target_blog_id'];
-
-            if (! $this->getSystemFunctions()->primeMoverVerifyNonce($nonce, 'prime_mover_changeblogid_nonce') || ! $blog_id) {
-                return $valid;
-            }
-
-            $blogdetails = get_blog_details($blog_id);
-            if (! $blogdetails) {                
-                $valid = $blog_id;
-            }
-            
+        if (!isset($post['prime_mover_changeblogid_nonce'])  || !isset($post['prime_mover_target_blog_id'])) {
             return $valid;
+        }
+        
+        $nonce = $post['prime_mover_changeblogid_nonce'];
+        $blog_id = (int) $post['prime_mover_target_blog_id'];
+        
+        if (!$this->getSystemFunctions()->primeMoverVerifyNonce($nonce, 'prime_mover_changeblogid_nonce') || !$blog_id) {
+            return $valid;
+        }
+        
+        return $blog_id;
     }
     
     /**
      * Get posted request
-     * @return mixed
      * @compatible 5.6
+     * @return array|boolean|NULL
      */
     protected function getPostedRequest()
     {
+        $string_filter = $this->getSystemInitialization()->getPrimeMoverSanitizeStringFilter();
+        
         $args = [
-            'prime_mover_changeblogid_nonce' => $this->getSystemInitialization()->getPrimeMoverSanitizeStringFilter(),
+            'prime_mover_changeblogid_nonce' => $string_filter,
             'prime_mover_target_blog_id' => FILTER_SANITIZE_NUMBER_INT,
-            'add-site' => $this->getSystemInitialization()->getPrimeMoverSanitizeStringFilter()
+            'add-site' => $string_filter,
         ];
         
-        return $this->getSystemInitialization()->getUserInput('post', $args, 'create_new_blog_id', '', 0, true, true);
+        $input = filter_input_array(INPUT_POST, $args);        
+        return is_array($input) ? $input : [];
     }
     
     /**

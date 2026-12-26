@@ -5,7 +5,7 @@ Tags: migrate wordpress, multisite migration, clone, backup
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 2.2.3
+Stable tag: 2.2.4
 License: GPLv3 or later
 License URI: https://codexonics.com
 
@@ -105,6 +105,16 @@ Update now to get all the latest bug fixes, improvements, and features!
 
 == Changelog ==
 
+= 2.2.4 =
+
+* Performance: Make sure the query filter hook on Add New site only fires on specific instances.
+* Maintenance: Delete unused .part files in the uploads import directory after 48 hours via cron job.
+* Usability: Remove any .part file artifacts belonging to the package in the uploads import directory on import success.
+* Usability: Improve the PrimeMoverBridgeIO class for better error-handling capabilities.
+* Compatibility: SiteGround's DevOps team permanently fixes false malware warnings on uploaded .part files.
+* Compatibility: Removed outdated Freemius redirect hooks on multisite.
+* Compatibility: Auto-exclude the WP Umbrella plugin from the export to prevent archiving issues.
+
 = 2.2.3 =
 
 * Security: Second-order object injection residual of CVE-2026-115806. (Credit: Aabideen Bangash)
@@ -119,17 +129,5 @@ Update now to get all the latest bug fixes, improvements, and features!
 * Feature: Added support for PRO feature: user sanitization and privacy during export/import.
 * Security: Hardened unserialize implementation to prevent object injection. (Credit: Civitasmass/Wordfence)
 * Fixed: Updated Freemius SDK to the latest version.
-
-= 2.2.1 =
-
-* Feature: Added support for exporting inactive installed plugins.
-* Feature: Added support for exporting inactive installed themes.
-* Compatibility: Exclude plugins that include super-large backup storage files.
-* Compatibility: Exclude super-large backup folders from migrations created by third-party sources.
-* Compatibility: Exclude known super-large file extensions of popular backup plugins.
-* Security: Hardened code execution safety against a potential Zip Slip vulnerability. (Credit: Sarvar Eshboyev)
-* Security: Resolved an unauthorized directory deletion issue involving the WPRIME folder. (Credit: Sarvar Eshboyev)
-* Security: Resolved XSS issues on the package manager page. (Credit: Sarvar Eshboyev)
-* Fixed: Added containment rules on directory and file deletions.
 
 See the previous changelogs in changelog.txt.

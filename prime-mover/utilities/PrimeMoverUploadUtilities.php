@@ -73,7 +73,439 @@ class PrimeMoverUploadUtilities
         
         add_filter( 'prime_mover_ajax_rendered_js_object', [$this, 'setIfLocal'], 60, 1 );
         add_filter( 'prime_mover_ajax_rendered_js_object', [$this, 'setBrowserUploadSizeLimit'], 70, 1 );
+        
+        add_action('prime_mover_maintenance_cron_tasks', [$this, 'readPartFilesAndDelete']);
+        add_filter('prime_mover_do_process_thirdparty_data', [$this, 'maybeCleanUpUploadsImportOnSuccess'], 0, 3);
     }
+
+    /**
+     * Maybe clean up uploads import directory on import success
+     * @param array $ret
+     * @param number $blogid_to_import
+     * @param number $start_time
+     * @return string
+     */
+    public function maybeCleanUpUploadsImportOnSuccess($ret = [], $blogid_to_import = 0, $start_time = 0)
+    {
+        if (!$this->getSystemAuthorization()->isUserAuthorized()) {
+            $ret['error'] = esc_html__('Unauthorized', 'prime-mover');
+            return $ret;
+        }
+
+        if (!empty($ret['3rdparty_current_function']) && __FUNCTION__ !== $ret['3rdparty_current_function']) {
+            return $ret;
+        }
+
+        $ret['3rdparty_current_function'] = __FUNCTION__;
+        $last_processor = apply_filters('prime_mover_is_thirdparty_lastprocessor', false, $this, __FUNCTION__, $ret, $blogid_to_import);
+        
+        if (!isset($ret['file']) || !isset($ret['wprime_tar_config_set']['tar_root_folder'])) {
+            return $this->cleanupBailOut($ret, $last_processor);
+        }
+        
+        $filename = $ret['file'];
+        $tar_root = $ret['wprime_tar_config_set']['tar_root_folder'];
+        
+        if (!is_string($filename) || !is_string($tar_root)) {
+            return $this->cleanupBailOut($ret, $last_processor);
+        }
+
+        $filename = trim($filename);
+        $tar_root = trim($tar_root);
+
+        if (empty($filename) || empty($tar_root)) {
+            return $this->cleanupBailOut($ret, $last_processor);
+        }
+
+        $user_id = $this->getSystemInitialization()->getCurrentUserId();
+        $downloaded_info = get_user_meta($user_id, hash('adler32', $this->getFileNameforHashing($filename)), true);      
+        
+        $canonical_filename = $this->getCanonicalFile($filename, $tar_root, $downloaded_info);
+        if (!$canonical_filename) {
+            return $this->cleanupBailOut($ret, $last_processor);
+        }
+        
+        $import_upload_dir = $this->getSystemInitialization()->getDefaultImportFolder();
+        $assembled_path = trailingslashit(wp_normalize_path($import_upload_dir)) . $canonical_filename;
+        if (!$this->verifyPackagePaths($assembled_path, $import_upload_dir)) {
+            return $this->cleanupBailOut($ret, $last_processor);
+        }
+
+        $target_file = wp_basename($assembled_path);
+        $ret = $this->readPartFilesAndDelete($ret, $target_file, $start_time, $blogid_to_import);
+        if (isset($ret['prime_mover_thirdparty_processing_retry'])) {  
+            return $ret;
+        } else {            
+            return $this->cleanupBailOut($ret, $last_processor, $downloaded_info, $filename, $user_id);
+        }
+    }
+
+    /**
+     * Append `.wprime` only if the filename currently ends with `.tmp`.
+     * Returns `$filename` unchanged if it already exists.
+     *
+     * @param string $filename Filename to check.
+     * @return string Updated filename with `.wprime` appended, or original `$filename`.
+     */
+    public function getFileNameforHashing($filename = '') 
+    {
+        if (!is_string($filename) || '' === $filename) {
+            return is_string($filename ) ? $filename : '';
+        }
+        
+        $filename = wp_basename($filename);
+        $len = strlen($filename);
+        if ($len < 4 || '.tmp' !== strtolower(substr($filename, $len - 4, 4))) {
+            return $filename;
+        }
+        
+        return $filename . '.wprime';
+    }
+    
+    /**
+     * Clean up and bail out
+     * @param array $ret
+     * @param boolean $last_processor
+     * @param string $downloaded_info
+     * @param string $filename
+     * @return array
+     */
+    protected function cleanupBailOut($ret = [], $last_processor = false, $downloaded_info = '', $filename = '', $user_id = 0)
+    {
+        if (isset($ret['3rdparty_current_function'])) {
+            unset($ret['3rdparty_current_function']);
+        }
+        
+        if (isset($ret['prime_mover_thirdparty_processing_retry']) && $last_processor) {
+            unset($ret['prime_mover_thirdparty_processing_retry']);
+        }
+ 
+        if ($downloaded_info && $filename && $user_id) {
+            delete_user_meta($user_id, hash('adler32', wp_basename($filename)));
+        } 
+        
+        return $ret;
+    }
+    
+    /**
+     * Read uploaded part files inside import directory and delete
+     * @param array $ret
+     * @param string $target_file
+     * @param number $start_time
+     * @param number $blogid_to_import
+     * @return array
+     */
+    public function readPartFilesAndDelete($ret = [], $target_file = '', $start_time = 0, $blogid_to_import = 0)
+    {
+        if (!wp_doing_cron() && !$this->getSystemAuthorization()->isUserAuthorized()) {
+            return $ret;
+        }
+        
+        if (!wp_doing_cron() && !$target_file) {
+            return $ret;
+        }
+        
+        if (wp_doing_cron()) {
+            $target_file = '';
+        }
+        
+        $import_upload_dir = $this->getSystemInitialization()->getDefaultImportFolder();
+        if (!$import_upload_dir) {
+            return $ret;
+        }
+        
+        $import_upload_dir = wp_normalize_path(trailingslashit($import_upload_dir));
+        $this->getSystemInitialization()->multisiteInitializeWpFilesystemApiCli(false);
+        
+        $files = $this->getPartFiles($import_upload_dir, $target_file);
+        if (!is_array($files)) {
+            return $ret;
+        }
+        
+        $undeleted = [];
+        if (!wp_doing_cron()) {
+            do_action('prime_mover_log_processed_events', "Starting to clear the import uploads directory of {$target_file} part files...", $blogid_to_import, 'import', __FUNCTION__, $this);
+        }
+        
+        $retry_timeout = apply_filters('prime_mover_retry_timeout_seconds', PRIME_MOVER_RETRY_TIMEOUT_SECONDS, __FUNCTION__);
+        $result = $this->deletePartFiles($files, $ret, $start_time, $blogid_to_import, $retry_timeout, $undeleted, __FUNCTION__);
+        $ret = $result['ret'];
+        $undeleted = $result['undeleted'];
+        
+        if (!empty($result['timed_out'])) {
+            return $ret;
+        }
+        
+        if (!wp_doing_cron() && empty($undeleted)) {
+            do_action('prime_mover_log_processed_events', "Success! All part files of {$target_file} are removed...", $blogid_to_import, 'import', __FUNCTION__, $this);
+        }
+        
+        if (!wp_doing_cron() && isset($ret['prime_mover_thirdparty_processing_retry'])) {
+            unset($ret['prime_mover_thirdparty_processing_retry']);
+        }
+        
+        return $ret;
+    }
+    
+    /**
+     * Delete part files helper
+     * @param array $files
+     * @param array $ret
+     * @param number $start_time
+     * @param number $blogid_to_import
+     * @param number $retry_timeout
+     * @param array $undeleted
+     * @param string $caller_function
+     * @return array
+     */
+    protected function deletePartFiles($files = [], $ret = [], $start_time = 0, $blogid_to_import = 0, $retry_timeout = 0, $undeleted = [], $caller_function = '')
+    {
+        foreach ($files as $file) {
+            $del = false;
+            if (!$this->getSystemFunctions()->nonCachedFileExists($file)) {
+                continue;
+            }
+            
+            if (wp_doing_cron() && ((time() - filectime($file)) > PRIME_MOVER_CRON_DELETE_PARTFILE_INTERVALS)) {
+                wp_delete_file($file);
+            }
+            
+            if (!wp_doing_cron()) {
+                $del = wp_delete_file($file);
+            }
+            
+            if (!wp_doing_cron() && false === $del) {
+                $undeleted[] = $file;
+            }
+            
+            if (!wp_doing_cron() && ((microtime(true) - $start_time) > $retry_timeout)) {
+                do_action('prime_mover_log_processed_events', "$retry_timeout seconds time out on clearing import uploads dir", $blogid_to_import, 'import', $caller_function, $this);
+                
+                $ret['prime_mover_thirdparty_processing_retry'] = true;
+                return [
+                    'ret' => $ret,
+                    'undeleted' => $undeleted,
+                    'timed_out' => true,
+                ];
+            }
+        }
+        
+        return [
+            'ret' => $ret,
+            'undeleted' => $undeleted,
+            'timed_out' => false,
+        ];
+    }
+    
+    /**
+     * 
+     * Convert a temporary into its canonical filename.
+
+     * @param string $filename Filename or path containing `.tmp.<ext>`.
+     * @return string Canonical filename, or original/empty string if not matched.
+     */
+    protected function getFileNameFromTmp($filename = '') 
+    {
+        if (!is_string($filename ) || '' === $filename) {
+            return '';
+        }
+
+        $canonical = preg_replace( '/-[A-Za-z0-9]+\.tmp(\.[^.]+)$/', '$1', $filename, 1, $count );        
+        if (!is_string($canonical) || 0 === $count) {
+            return $filename;
+        }
+        
+        return $canonical;
+    }
+    
+    /**
+     * Get canonical file to scan the import uploads dir
+     * @param string $filename
+     * @param string $tar_root
+     * @param string $downloaded_info
+     * @return string
+     */
+    protected function getCanonicalFile($filename = '', $tar_root = '', $downloaded_info = '')
+    {
+        $filename = wp_basename($filename);
+        if (false === $this->isTmpWprime($filename) && !$downloaded_info) {
+            return $this->stripDuplicates($filename);
+        }
+        
+        $canonical_from_tmp = '';
+        if (!$downloaded_info && $this->isTmpWprime($filename)) {
+            $canonical_from_tmp = $this->getFileNameFromTmp($filename);
+        }
+        
+        if ($canonical_from_tmp) {
+            return $this->stripDuplicates($canonical_from_tmp);
+        }
+        
+        if ($this->isTmpWprime($filename) && $downloaded_info && $this->isDatedWprimeFilename($downloaded_info)) {
+            return "{$tar_root}.wprime";
+        }
+        
+        if ($this->isTmpWprime($filename) && $downloaded_info) {
+            return $this->stripDuplicates($downloaded_info);
+        }
+        
+        return '';
+    }
+
+    /**
+     * Strip duplicates due to multiple browser downloads of same file
+     * @param string $filename
+     * @return string|array|NULL
+     */
+    private function stripDuplicates($filename = '')
+    {
+        if (is_string($filename) && '' !== $filename) {
+            $normalized = preg_replace('/(?:-\d+|\(\d+\))(\.wprime)$/', '$1', $filename, 1, $count);
+            if (is_string($normalized) && $count > 0) {
+                $filename = $normalized;
+            }
+        }
+        
+        return $filename;
+    }
+    
+    /**
+     * Detect whether a WPRIME package filename contains a valid date stamp.
+     * @param string $filename Filename (or basename) to inspect.
+     * @return bool True if the filename matches the dated .wprime pattern with a valid calendar date.
+     */
+    protected function isDatedWprimeFilename($filename = '') 
+    {
+        if (!is_string($filename)) {
+            return false;
+        }
+        
+        $len = strlen($filename);
+        if ($len < 28 || '.wprime' !== substr($filename, $len - 7, 7)) {
+            return false;
+        }
+        
+        if (!preg_match( '/(?:^|_)(\d{2})-(\d{2})-(\d{4})_\d{4}(?:am|pm)_(?:blogid_\d+|export_package)\.wprime$/', $filename, $matches)) {
+            return false;
+        }
+        
+        return checkdate((int) $matches[1], (int) $matches[2], (int) $matches[3]);
+    }
+    
+    /**
+     * 
+     * Checks if tmp.wprime file from remote URL restorations
+     * 
+     * @param string $filename Filename or path to inspect.
+     * @return bool
+     */
+    protected function isTmpWprime($filename = '') 
+    {
+        if (!is_string($filename)) {
+            return false;
+        }
+        
+        $len = strlen($filename);        
+        return $len >= 11 && '.tmp.wprime' === substr($filename, $len - 11, 11);
+    }
+  
+    /**
+     * Validate a full package file path against an expected directory without checking individual .part files.
+     *
+     * @param string $source_file_path Full path to the package file (e.g., '/path/to/import/site.wprime').
+     * @param string $target_dir       Expected target/import directory path.
+     * @return bool True if clean from traversal and inside $target_dir, false otherwise.
+     */
+    protected function verifyPackagePaths( $source_file_path = '', $target_dir = '') 
+    {
+        if (!is_string($source_file_path) || '' === $source_file_path || ! is_string($target_dir) || '' === $target_dir) {
+            return false;
+        }
+        
+        if (false !== strpos( $source_file_path, "\0" ) || false !== strpos( $target_dir, "\0" ) ) {
+            return false;
+        }
+        
+        $normalized_source = wp_normalize_path( $source_file_path );
+        $filename = wp_basename( $normalized_source );
+        $sanitized_name = sanitize_file_name( $filename );
+        
+        if ( '' === $filename || '.' === $filename || '..' === $filename || $filename !== $sanitized_name ) {
+            return false;
+        }
+        
+        $real_target_dir = realpath( wp_normalize_path($target_dir));
+        if (false === $real_target_dir || !is_dir($real_target_dir)) {
+            return false;
+        }
+        
+        $real_target_dir = wp_normalize_path(trailingslashit($real_target_dir));        
+        $source_dir = dirname($normalized_source);
+        if ('' === $source_dir || '.' === $source_dir) {
+            return false;
+        }
+        
+        $real_source_dir = realpath($source_dir);
+        if (false === $real_source_dir || ! is_dir( $real_source_dir)) {
+            return false;
+        }
+        
+        $real_source_dir_slashed = wp_normalize_path(trailingslashit($real_source_dir));
+        return 0 === strpos( $real_source_dir_slashed, $real_target_dir );
+    }
+     
+    /**
+     * Fast, low-memory scan for .part files directly inside a flat directory.
+     *
+     * @param string $dir              Full directory path.
+     * @param string $package_filename Optional clean package filename
+     * @return array List of full paths to matching .part files in the directory.
+     */
+    private function getPartFiles($dir, $package_filename = '') 
+    {
+        $part_files = [];
+        
+        if (!is_string($dir) || '' === $dir) {
+            return $part_files;
+        }
+        
+        $has_package = is_string( $package_filename ) && '' !== $package_filename;
+        $prefix = $has_package ? $package_filename . '-' : '';
+        $prefix_len = $has_package ? strlen( $prefix ) : 0;
+        $min_len = $prefix_len + 6; 
+        
+        $dir = rtrim($dir, '/\\' );
+        $handle = @opendir($dir);
+        
+        if (false === $handle) {
+            return $part_files;
+        }
+        
+        while (false !== ($entry = readdir($handle))) {
+            if ('.' === $entry || '..' === $entry) {
+                continue;
+            }
+            
+            $len = strlen($entry);
+            if ($len < $min_len|| '.part' !== substr($entry, $len - 5, 5)) {
+                continue;
+            }
+            
+            if ($has_package && 0 !== strncmp($entry, $prefix, $prefix_len)) {
+                continue;
+            }
+            
+            $full_path = $dir . '/' . $entry;
+            
+            if (is_file($full_path)) {
+                $part_files[] = $full_path;
+            }
+        }
+        
+        closedir($handle);
+        
+        return $part_files;
+    }    
     
     /**
      * Set browser file upload size limit

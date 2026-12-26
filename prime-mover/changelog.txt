@@ -2,6 +2,18 @@
 
 **This is a list detailing changes for all Prime Mover releases.**
 
+= 2.2.1 =
+
+* Feature: Added support for exporting inactive installed plugins.
+* Feature: Added support for exporting inactive installed themes.
+* Compatibility: Exclude plugins that include super-large backup storage files.
+* Compatibility: Exclude super-large backup folders from migrations created by third-party sources.
+* Compatibility: Exclude known super-large file extensions of popular backup plugins.
+* Security: Hardened code execution safety against a potential Zip Slip vulnerability. (Credit: Sarvar Eshboyev)
+* Security: Resolved an unauthorized directory deletion issue involving the WPRIME folder. (Credit: Sarvar Eshboyev)
+* Security: Resolved XSS issues on the package manager page. (Credit: Sarvar Eshboyev)
+* Fixed: Added containment rules on directory and file deletions.
+
 = 2.2.0 =
 
 * Performance: Improve overall export and restore log performance by reducing file sizes.
